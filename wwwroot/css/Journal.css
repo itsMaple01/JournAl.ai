@@ -1,0 +1,542 @@
+﻿/* Journal Page Specific Styles */
+
+/* Sidebar Styles */
+.sidebar {
+    position: fixed;
+    left: -320px;
+    top: 0;
+    width: 320px;
+    height: 100vh;
+    background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
+    box-shadow: 2px 0 15px rgba(0, 0, 0, 0.3);
+    transition: left 0.3s ease;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+}
+
+    .sidebar.open {
+        left: 0;
+    }
+
+.sidebar-header {
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex: 0 0 auto;
+}
+
+    .sidebar-header h2 {
+        color: white;
+        font-size: 20px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+.sidebar .sidebar-content,
+#journalList {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 15px !important;
+    padding-right: 5px !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    position: relative !important;
+}
+
+/* Scrollbar Styling for Firefox */
+.sidebar .sidebar-content,
+#journalList {
+    scrollbar-width: thin !important;
+    scrollbar-color: #667eea rgba(255, 255, 255, 0.1) !important;
+}
+
+    /* Scrollbar Styling for Chrome/Safari/Edge */
+    .sidebar .sidebar-content::-webkit-scrollbar,
+    #journalList::-webkit-scrollbar {
+        width: 10px !important;
+        display: block !important;
+    }
+
+    .sidebar .sidebar-content::-webkit-scrollbar-track,
+    #journalList::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1) !important;
+        border-radius: 5px !important;
+    }
+
+    .sidebar .sidebar-content::-webkit-scrollbar-thumb,
+    #journalList::-webkit-scrollbar-thumb {
+        background: #667eea !important;
+        border-radius: 5px !important;
+    }
+
+        .sidebar .sidebar-content::-webkit-scrollbar-thumb:hover,
+        #journalList::-webkit-scrollbar-thumb:hover {
+            background: #5a67d8 !important;
+        }
+
+.journal-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    margin-right: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid #667eea;
+}
+
+    .journal-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+    }
+
+.journal-item-title {
+    color: white;
+    font-weight: 600;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.journal-item-date {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+}
+
+.journal-item-preview {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 13px;
+    margin-top: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.journal-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.journal-action-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: background 0.2s;
+    white-space: nowrap;
+    font-weight: 500;
+    flex: 1;
+    box-shadow: none !important;
+}
+
+    .journal-action-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .journal-action-btn.delete {
+        background: rgba(229, 62, 62, 0.3);
+    }
+
+        .journal-action-btn.delete:hover {
+            background: rgba(229, 62, 62, 0.5);
+        }
+
+.sidebar-footer {
+    padding: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 0 0 auto;
+    background: linear-gradient(180deg, rgba(45, 55, 72, 0.5) 0%, rgba(26, 32, 44, 0.8) 100%);
+}
+
+.sidebar-trash-btn {
+    width: 100%;
+    background: rgba(156, 163, 175, 0.3);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+    .sidebar-trash-btn:hover {
+        background: rgba(156, 163, 175, 0.5);
+    }
+
+.sidebar-logout {
+    width: 100%;
+    background: #e53e3e;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 14px;
+}
+
+    .sidebar-logout:hover {
+        background: #c53030;
+    }
+
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+}
+
+    .sidebar-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+.menu-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 20px;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .menu-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+.empty-journals {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.5);
+    padding: 40px 20px;
+    font-size: 14px;
+}
+
+.nav-with-menu {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+nav {
+    background: #2c3e50 !important;
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 15px 30px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+body {
+    padding-top: 70px !important;
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.action-btn {
+    flex: 1;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 16px;
+}
+
+.save-btn {
+    background: #48bb78;
+    color: white;
+}
+
+    .save-btn:hover {
+        background: #38a169;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+    }
+
+.insight-btn {
+    background: #667eea;
+    color: white;
+}
+
+    .insight-btn:hover {
+        background: #5a67d8;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+.action-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.ai-response-container {
+    margin-top: 20px;
+    padding: 20px;
+    background: rgba(102, 126, 234, 0.15);
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+    display: none;
+}
+
+    .ai-response-container.show {
+        display: block;
+        animation: slideIn 0.3s ease;
+    }
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.ai-response-title {
+    font-weight: 600;
+    color: #8b9bff;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.ai-response-text {
+    color: #e2e8f0;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.continue-btn {
+    background: transparent;
+    border: 2px solid #8b9bff;
+    color: #8b9bff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+    .continue-btn:hover {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 3000;
+    justify-content: center;
+    align-items: center;
+}
+
+    .modal.show {
+        display: flex;
+    }
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #a0aec0;
+}
+
+    .close-modal:hover {
+        color: #2d3748;
+    }
+
+.modal-input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.modal-textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 16px;
+    min-height: 200px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.modal-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.modal-btn-save {
+    background: #48bb78;
+    color: white;
+}
+
+    .modal-btn-save:hover {
+        background: #38a169;
+    }
+
+.modal-btn-cancel {
+    background: #e2e8f0;
+    color: #2d3748;
+}
+
+    .modal-btn-cancel:hover {
+        background: #cbd5e0;
+    }
+
+.input-container {
+    width: 100%;
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+#userPrompt {
+    flex: 1;
+    padding: 20px 24px;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-sizing: border-box;
+    background: rgba(51, 65, 85, 0.5);
+    color: #fff;
+    font-size: 1.1rem;
+    outline: none;
+    transition: all 0.3s ease;
+    min-height: 80px;
+    max-height: 400px;
+    resize: vertical;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+    #userPrompt:focus {
+        border-color: rgba(41, 182, 246, 0.6);
+        background: rgba(51, 65, 85, 0.7);
+    }
+
+    #userPrompt::placeholder {
+        color: #64748b;
+    }
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 280px;
+        left: -280px;
+    }
+
+    .button-group {
+        flex-direction: column;
+    }
+
+    .action-btn {
+        width: 100%;
+    }
+
+    .journal-item {
+        padding: 10px;
+    }
+
+    .journal-action-btn {
+        font-size: 10px;
+        padding: 4px 8px;
+    }
+}

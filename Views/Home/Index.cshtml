@@ -1,0 +1,447 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Journal - JournAl.ai</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/journal.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>My Journals</h2>
+        </div>
+        <div class="sidebar-content" id="journalList" style="flex: 1 1 auto; overflow-y: auto !important; overflow-x: hidden; padding: 15px; padding-right: 5px; min-height: 0;">
+            <div class="empty-journals">Loading journals...</div>
+        </div>
+        <div class="sidebar-footer">
+            <a href="/Journal/Trash" class="sidebar-trash-btn">
+                Recently Deleted
+            </a>
+            <form method="post" action="/Auth/Logout" style="margin: 0;">
+                <button type="submit" class="sidebar-logout">
+                    Logout
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Journal</h2>
+                <button class="close-modal" onclick="closeEditModal()">×</button>
+            </div>
+            <input type="hidden" id="editJournalId" />
+            <input type="text" class="modal-input" id="editTitle" placeholder="Title" />
+            <textarea class="modal-textarea" id="editContent" placeholder="Your thoughts..."></textarea>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-save" onclick="saveEdit()">Save Changes</button>
+                <button class="modal-btn modal-btn-cancel" onclick="closeEditModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation - FIXED AT TOP -->
+    <nav>
+        <div class="nav-with-menu">
+            <button class="menu-btn" onclick="toggleSidebar()">
+                <span>☰</span>
+            </button>
+            <a href="/Home/Index" style="color: white; text-decoration: none; font-size: 24px; font-weight: bold;">
+                JournAl.ai
+            </a>
+            <a href="/Home/Index" style="color: white; text-decoration: none; font-size: 16px; padding: 8px 20px; border-radius: 8px; transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.2)'" onmouseout="this.style.background='transparent'">
+                Home
+            </a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <span style="color: white; font-size: 16px;">
+                Hello, <strong>@ViewBag.UserName</strong>!
+            </span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>JournAl.ai</h1>
+            <p class="subtitle">Take a moment for yourself. What's on your mind today?</p>
+        </header>
+
+        <div class="main-card">
+            <div class="section-title">Reflection Starters</div>
+
+            <div class="reflection-grid">
+                <div class="reflection-card" onclick="setPrompt('I want to explore what\'s been helping me cope lately')">
+                    <div class="reflection-icon">🌿</div>
+                    <div class="reflection-text">Explore what's been helping you cope lately</div>
+                </div>
+
+                <div class="reflection-card" onclick="setPrompt('I wish I could change some things in my life')">
+                    <div class="reflection-icon">💭</div>
+                    <div class="reflection-text">Share what you wish you could change</div>
+                </div>
+
+                <div class="reflection-card" onclick="setPrompt('This is how I\'m feeling today')">
+                    <div class="reflection-icon">😊</div>
+                    <div class="reflection-text">Express how you're feeling today</div>
+                </div>
+
+                <div class="reflection-card" onclick="setPrompt('Something has been weighing me down')">
+                    <div class="reflection-icon">🌙</div>
+                    <div class="reflection-text">Explore what's been weighing you down</div>
+                </div>
+            </div>
+
+            <div class="chat-section">
+                <div class="chat-icon">💬</div>
+                <div class="chat-prompt">Your thoughts are safe here. Take your time, and share when you're ready.</div>
+
+                <div class="input-container">
+                    <textarea id="userPrompt" placeholder="Type your thoughts..." rows="3"></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="action-btn save-btn" onclick="saveOnly()">Save</button>
+                    <button class="action-btn insight-btn" onclick="saveWithInsight()">Insight</button>
+                </div>
+
+                <div class="ai-response-container" id="aiResponseContainer">
+                    <div class="ai-response-title">💡 AI Insight</div>
+                    <div class="ai-response-text" id="aiResponseText"></div>
+                    <button class="continue-btn" onclick="askMoreInsight()">Ask for more insight</button>
+                </div>
+            </div>
+
+            <div class="safe-message">
+                🔒 Your privacy matters. All conversations are confidential.
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        Made with ❤️ for your wellbeing • © 2025 JournAl.ai • Your thoughts matter
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        // Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+
+            if (sidebar.classList.contains('open')) {
+                loadJournals();
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Load Past Journals
+        async function loadJournals() {
+            try {
+                const response = await fetch('/Journal/GetJournals');
+                if (!response.ok) throw new Error('Failed to load journals');
+
+                const journals = await response.json();
+                const journalList = document.getElementById('journalList');
+
+                if (journals.length === 0) {
+                    journalList.innerHTML = '<div class="empty-journals">No journals yet. Start writing to see your entries here!</div>';
+                    return;
+                }
+
+                journalList.innerHTML = journals.map(journal => `
+                    <div class="journal-item" onclick="viewJournal(${journal.journalId})">
+                        <div class="journal-item-title">${escapeHtml(journal.title || 'Untitled')}</div>
+                        <div class="journal-item-date">${formatDate(journal.createdAt)}</div>
+                        <div class="journal-item-preview">${escapeHtml(journal.content || '').substring(0, 100)}...</div>
+                        <div class="journal-actions">
+                            <button class="journal-action-btn" onclick="editJournal(${journal.journalId}, event)">Edit</button>
+                            <button class="journal-action-btn delete" onclick="deleteJournal(${journal.journalId}, event)">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Force scrollbar after loading
+                setTimeout(() => {
+                    const journalList = document.getElementById('journalList');
+                    journalList.style.overflowY = 'auto';
+                    journalList.style.overflowX = 'hidden';
+                    console.log('✓ Scrollbar forced after load');
+                    console.log('ScrollHeight:', journalList.scrollHeight, 'ClientHeight:', journalList.clientHeight);
+                }, 100);
+
+            } catch (error) {
+                console.error('Error loading journals:', error);
+                document.getElementById('journalList').innerHTML = '<div class="empty-journals">Unable to load journals. Please try again later.</div>';
+            }
+        }
+
+        // View Journal (Read-only) - UPDATED to show AI insight
+        async function viewJournal(journalId) {
+            try {
+                const response = await fetch(`/Journal/GetJournal?id=${journalId}`);
+                if (!response.ok) throw new Error('Failed to load journal');
+
+                const journal = await response.json();
+
+                let message = `Title: ${journal.title}\n\nContent: ${journal.content}\n\nCreated: ${formatDate(journal.createdAt)}`;
+
+                if (journal.aiInsight) {
+                    message += `\n\n💡 AI Insight:\n${journal.aiInsight}`;
+                }
+
+                alert(message);
+            } catch (error) {
+                console.error('Error viewing journal:', error);
+                alert('Failed to load journal');
+            }
+        }
+
+        // Edit Journal
+        async function editJournal(journalId, event) {
+            event.stopPropagation();
+            try {
+                const response = await fetch(`/Journal/GetJournal?id=${journalId}`);
+                if (!response.ok) throw new Error('Failed to load journal');
+
+                const journal = await response.json();
+                document.getElementById('editJournalId').value = journalId;
+                document.getElementById('editTitle').value = journal.title;
+                document.getElementById('editContent').value = journal.content;
+                document.getElementById('editModal').classList.add('show');
+            } catch (error) {
+                console.error('Error loading journal for edit:', error);
+                alert('Failed to load journal');
+            }
+        }
+
+        // Save Edit
+        async function saveEdit() {
+            const journalId = document.getElementById('editJournalId').value;
+            const title = document.getElementById('editTitle').value;
+            const content = document.getElementById('editContent').value;
+
+            if (!content.trim()) {
+                alert('Please enter some content');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/Journal/UpdateJournal?id=${journalId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, content })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Journal updated successfully!');
+                    closeEditModal();
+                    loadJournals();
+                } else {
+                    alert('Failed to update journal');
+                }
+            } catch (error) {
+                console.error('Error updating journal:', error);
+                alert('Failed to update journal');
+            }
+        }
+
+        // Close Edit Modal
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('show');
+        }
+
+        // Delete Journal (Soft Delete - Move to Trash)
+        async function deleteJournal(journalId, event) {
+            event.stopPropagation();
+            if (!confirm('Move this journal entry to trash? You can recover it within 31 days.')) return;
+
+            try {
+                const response = await fetch(`/Journal/DeleteJournal?id=${journalId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Journal moved to trash!');
+                    loadJournals();
+                } else {
+                    alert('Failed to delete journal');
+                }
+            } catch (error) {
+                console.error('Error deleting journal:', error);
+                alert('Failed to delete journal');
+            }
+        }
+
+        // Save Only (no AI insight)
+        async function saveOnly() {
+            const content = document.getElementById('userPrompt').value.trim();
+            if (!content) {
+                alert('Please enter your thoughts first');
+                return;
+            }
+
+            const title = content.substring(0, 50);
+
+            try {
+                const response = await fetch('/Journal/SaveJournal', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, content })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Journal saved successfully!');
+                    document.getElementById('userPrompt').value = '';
+                    document.getElementById('aiResponseContainer').classList.remove('show');
+                    if (document.getElementById('sidebar').classList.contains('open')) {
+                        loadJournals();
+                    }
+                } else {
+                    alert('Failed to save journal');
+                }
+            } catch (error) {
+                console.error('Error saving journal:', error);
+                alert('Failed to save journal');
+            }
+        }
+
+        // Save with AI Insight - UPDATED to save insight too
+        async function saveWithInsight() {
+            const content = document.getElementById('userPrompt').value.trim();
+            if (!content) {
+                alert('Please enter your thoughts first');
+                return;
+            }
+
+            const title = content.substring(0, 50);
+
+            try {
+                const response = await fetch('/Journal/SaveWithInsight', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, content })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    document.getElementById('aiResponseText').textContent = result.insight;
+                    document.getElementById('aiResponseContainer').classList.add('show');
+                    document.getElementById('userPrompt').value = '';
+                    document.getElementById('userPrompt').style.height = 'auto';
+
+                    if (document.getElementById('sidebar').classList.contains('open')) {
+                        loadJournals();
+                    }
+                } else {
+                    alert('Failed to get insight');
+                }
+            } catch (error) {
+                console.error('Error getting insight:', error);
+                alert('Failed to get insight');
+            }
+        }
+
+        // Ask for More Insight (without saving again)
+        async function askMoreInsight() {
+            const content = document.getElementById('userPrompt').value.trim();
+            if (!content) {
+                alert('Please enter your thoughts first');
+                return;
+            }
+
+            try {
+                const response = await fetch('/Journal/GetInsight', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    document.getElementById('aiResponseText').textContent = result.insight;
+                } else {
+                    alert('Failed to get insight');
+                }
+            } catch (error) {
+                console.error('Error getting insight:', error);
+                alert('Failed to get insight');
+            }
+        }
+
+        // Set prompt from reflection starters
+        function setPrompt(text) {
+            document.getElementById('userPrompt').value = text;
+            document.getElementById('userPrompt').focus();
+        }
+
+        // Helper Functions
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays === 0) return 'Today';
+            if (diffDays === 1) return 'Yesterday';
+            if (diffDays < 7) return `${diffDays} days ago`;
+
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Shift+Enter handling
+        const userPromptTextarea = document.getElementById('userPrompt');
+
+        userPromptTextarea.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                if (e.shiftKey) {
+                    console.log('✓ Shift+Enter: Adding new line');
+                    return;
+                } else {
+                    console.log('✓ Plain Enter: Submitting');
+                    e.preventDefault();
+                    e.stopPropagation();
+                    saveWithInsight();
+                    return false;
+                }
+            }
+        });
+
+        // Auto-resize textarea as user types
+        userPromptTextarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        console.log('✓ Journal page loaded');
+    </script>
+</body>
+</html>

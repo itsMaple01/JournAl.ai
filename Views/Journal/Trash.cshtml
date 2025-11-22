@@ -1,0 +1,379 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recently Deleted - JournAl.ai</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/journal.css" asp-append-version="true" />
+    <style>
+        .trash-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .trash-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+            .trash-header h1 {
+                font-size: 2.5rem;
+                color: #4fc3f7;
+                margin-bottom: 10px;
+            }
+
+        .trash-info {
+            background: rgba(251, 191, 36, 0.1);
+            border-left: 4px solid #fbbf24;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            color: #fbbf24;
+            font-size: 0.95rem;
+        }
+
+        .trash-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .trash-item {
+            background: rgba(40, 55, 71, 0.85);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(79, 195, 247, 0.1);
+            transition: all 0.2s;
+        }
+
+            .trash-item:hover {
+                background: rgba(40, 55, 71, 0.95);
+                border-color: rgba(79, 195, 247, 0.3);
+            }
+
+        .trash-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .trash-item-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .trash-item-date {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .trash-item-expires {
+            font-size: 0.85rem;
+            color: #fbbf24;
+            font-weight: 500;
+        }
+
+        .trash-item-content {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            margin-bottom: 16px;
+            max-height: 100px;
+            overflow: hidden;
+        }
+
+        .trash-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .trash-btn {
+            flex: 1;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .recover-btn {
+            background: #48bb78;
+            color: white;
+        }
+
+            .recover-btn:hover {
+                background: #38a169;
+            }
+
+        .delete-permanent-btn {
+            background: #e53e3e;
+            color: white;
+        }
+
+            .delete-permanent-btn:hover {
+                background: #c53030;
+            }
+
+        .empty-trash {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .empty-trash-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(79, 195, 247, 0.1);
+            color: #4fc3f7;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+        }
+
+            .back-btn:hover {
+                background: rgba(79, 195, 247, 0.2);
+            }
+
+        .delete-all-btn {
+            background: rgba(229, 62, 62, 0.2);
+            color: #e53e3e;
+            border: 2px solid #e53e3e;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+        }
+
+            .delete-all-btn:hover {
+                background: rgba(229, 62, 62, 0.3);
+            }
+    </style>
+</head>
+<body>
+    <!-- Main Navigation -->
+    <nav>
+        <div class="nav-with-menu">
+            <a href="/Home/Index" style="color: white; text-decoration: none; font-size: 24px; font-weight: bold;">
+                 JournAl.ai
+            </a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <span style="color: white; font-size: 16px;">
+                Hello, <strong>@ViewBag.UserName</strong>!
+            </span>
+        </div>
+    </nav>
+
+    <div class="trash-container">
+        <a href="/Home/Index" class="back-btn">
+            ← Back to Journal
+        </a>
+
+        <div class="trash-header">
+            <h1>🗑️ Recently Deleted</h1>
+        </div>
+
+        <div class="trash-info">
+            ⚠️ Journals in Recently Deleted will be permanently removed after 30 days.
+        </div>
+
+        <div id="deleteAllContainer" style="display: none; justify-content: flex-end; margin-bottom: 20px;">
+            <button class="delete-all-btn" onclick="deleteAllPermanently()">
+                Delete All Permanently
+            </button>
+        </div>
+
+        <div class="trash-list" id="trashList">
+            <div class="empty-trash">
+                <div class="empty-trash-icon">🗑️</div>
+                <p>Loading deleted journals...</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        Made with ❤️ for your wellbeing • © 2025 JournAl.ai • Your thoughts matter
+    </footer>
+
+    <script>
+        // Load deleted journals
+        async function loadTrash() {
+            try {
+                const response = await fetch('/Journal/GetDeletedJournals');
+                if (!response.ok) throw new Error('Failed to load deleted journals');
+
+                const journals = await response.json();
+                const trashList = document.getElementById('trashList');
+                const deleteAllContainer = document.getElementById('deleteAllContainer');
+
+                if (journals.length === 0) {
+                    trashList.innerHTML = `
+                        <div class="empty-trash">
+                            <div class="empty-trash-icon">🗑️</div>
+                            <p>No deleted journals</p>
+                            <p style="font-size: 0.9rem; margin-top: 10px;">Journals you delete will appear here for 30 days</p>
+                        </div>
+                    `;
+                    deleteAllContainer.style.display = 'none';
+                    return;
+                }
+
+                deleteAllContainer.style.display = 'flex';
+
+                trashList.innerHTML = journals.map(journal => {
+                    const daysLeft = journal.daysUntilDeletion;
+                    const expiryText = daysLeft === 1
+                        ? 'Deletes tomorrow'
+                        : daysLeft === 0
+                        ? 'Deletes today'
+                        : `Deletes in ${daysLeft} days`;
+
+                    return `
+                        <div class="trash-item">
+                            <div class="trash-item-header">
+                                <div>
+                                    <div class="trash-item-title">${escapeHtml(journal.title || 'Untitled')}</div>
+                                    <div class="trash-item-date">Deleted ${formatDate(journal.deletedAt)}</div>
+                                </div>
+                                <div class="trash-item-expires">${expiryText}</div>
+                            </div>
+                            <div class="trash-item-content">${escapeHtml(journal.content || '')}</div>
+                            <div class="trash-actions">
+                                <button class="trash-btn recover-btn" onclick="recoverJournal(${journal.journalId})">
+                                    Recover
+                                </button>
+                                <button class="trash-btn delete-permanent-btn" onclick="deletePermanently(${journal.journalId})">
+                                    Delete Permanently
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading trash:', error);
+                document.getElementById('trashList').innerHTML = `
+                    <div class="empty-trash">
+                        <p>Unable to load deleted journals. Please try again later.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Recover journal
+        async function recoverJournal(journalId) {
+            if (!confirm('Recover this journal entry?')) return;
+
+            try {
+                const response = await fetch(`/Journal/RecoverJournal?id=${journalId}`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Journal recovered successfully!');
+                    loadTrash();
+                } else {
+                    alert('Failed to recover journal');
+                }
+            } catch (error) {
+                console.error('Error recovering journal:', error);
+                alert('Failed to recover journal');
+            }
+        }
+
+        // Delete permanently
+        async function deletePermanently(journalId) {
+            if (!confirm('This will permanently delete this journal entry. This action cannot be undone. Are you sure?')) return;
+
+            try {
+                const response = await fetch(`/Journal/DeletePermanently?id=${journalId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Journal permanently deleted');
+                    loadTrash();
+                } else {
+                    alert('Failed to delete journal');
+                }
+            } catch (error) {
+                console.error('Error deleting journal:', error);
+                alert('Failed to delete journal');
+            }
+        }
+
+        // Delete all permanently
+        async function deleteAllPermanently() {
+            if (!confirm('This will permanently delete ALL journals in the trash. This action cannot be undone. Are you sure?')) return;
+            if (!confirm('Are you absolutely sure? This cannot be undone!')) return;
+
+            try {
+                const response = await fetch('/Journal/DeleteAllPermanently', {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert(`${result.count} journal(s) permanently deleted`);
+                    loadTrash();
+                } else {
+                    alert('Failed to delete journals');
+                }
+            } catch (error) {
+                console.error('Error deleting journals:', error);
+                alert('Failed to delete journals');
+            }
+        }
+
+        // Helper Functions
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays === 0) return 'today';
+            if (diffDays === 1) return 'yesterday';
+            if (diffDays < 7) return `${diffDays} days ago`;
+
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Load trash on page load
+        loadTrash();
+    </script>
+</body>
+</html>

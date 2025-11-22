@@ -1,0 +1,342 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Journal - JournAl.ai</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .reflection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .reflection-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-align: center;
+        }
+
+            .reflection-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            }
+
+        .reflection-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .reflection-text {
+            font-size: 0.95em;
+        }
+
+        .chat-section {
+            margin-top: 30px;
+        }
+
+        .chat-icon {
+            font-size: 2em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .chat-prompt {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.05em;
+        }
+
+        .input-container {
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+
+            textarea:focus {
+                outline: none;
+                border-color: #667eea;
+            }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+            .action-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            }
+
+        .save-btn {
+            background: #4caf50;
+            color: white;
+        }
+
+        .insight-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .ai-response-container {
+            margin-top: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+        }
+
+            .ai-response-container.show {
+                display: block;
+            }
+
+        .ai-response-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .ai-response-text {
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .continue-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .safe-message {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>JournAl.ai</h1>
+            <p class="subtitle">Take a moment for yourself. What's on your mind today?</p>
+        </header>
+
+        <div class="main-card">
+            <div class="section-title">Reflection Starters</div>
+
+            <div class="reflection-grid">
+                <div class="reflection-card" onclick="setPrompt('I want to explore what\'s been helping me cope lately')">
+                    <div class="reflection-icon">🌿</div>
+                    <div class="reflection-text">Explore what's been helping you cope lately</div>
+                </div>
+
+                <div class="reflection-card" onclick="setPrompt('I wish I could change some things in my life')">
+                    <div class="reflection-icon">💭</div>
+                    <div class="reflection-text">Share what you wish you could change</div>
+                </div>
+
+                <div class="reflection-card" onclick="setPrompt('This is how I\'m feeling today')">
+                    <div class="reflection-icon">😊</div>
+                    <div class="reflection-text">Express how you're feeling today</div>
+                </div>
+
+                <div class="reflection-card" onclick="setPrompt('Something has been weighing me down')">
+                    <div class="reflection-icon">🌙</div>
+                    <div class="reflection-text">Explore what's been weighing you down</div>
+                </div>
+            </div>
+
+            <div class="chat-section">
+                <div class="chat-icon">💬</div>
+                <div class="chat-prompt">Your thoughts are safe here. Take your time, and share when you're ready.</div>
+
+                <div class="input-container">
+                    <textarea id="userPrompt" placeholder="Type your thoughts... (Press Enter to submit, Shift+Enter for new line)" rows="3"></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="action-btn save-btn" onclick="saveOnly()">Save</button>
+                    <button class="action-btn insight-btn" onclick="saveWithInsight()">Insight</button>
+                </div>
+
+                <div class="ai-response-container" id="aiResponseContainer">
+                    <div class="ai-response-title">💡 AI Insight</div>
+                    <div class="ai-response-text" id="aiResponseText">Your insight will appear here...</div>
+                    <button class="continue-btn" onclick="askMoreInsight()">Ask for more insight</button>
+                </div>
+            </div>
+
+            <div class="safe-message">
+                🔒 Your privacy matters. All conversations are confidential.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // FIXED: Proper Shift+Enter handling
+        const userPromptTextarea = document.getElementById('userPrompt');
+
+                userPromptTextarea.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                if (e.shiftKey) {
+                    // Shift+Enter: Do nothing, allow default newline behavior
+                    console.log('✓ Shift+Enter: Adding new line');
+                    return; // Just return - don't prevent anything
+                } else {
+                    // Plain Enter: Prevent newline and submit
+                    console.log('✓ Plain Enter: Submitting');
+                    e.preventDefault();
+                    e.stopPropagation();
+                    saveWithInsight();
+                    return false; // Extra safety
+                }
+            }
+        });
+
+        // Auto-resize textarea as user types
+        userPromptTextarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        function saveOnly() {
+            const content = document.getElementById('userPrompt').value.trim();
+            if (!content) {
+                alert('Please enter your thoughts first');
+                return;
+            }
+            alert('Journal saved! (Demo)');
+            document.getElementById('userPrompt').value = '';
+            document.getElementById('userPrompt').style.height = 'auto';
+            console.log('Saved:', content);
+        }
+
+        function saveWithInsight() {
+            const content = document.getElementById('userPrompt').value.trim();
+            if (!content) {
+                alert('Please enter your thoughts first');
+                return;
+            }
+
+            // Show demo insight
+            document.getElementById('aiResponseText').textContent =
+                'This is a demo insight. It seems like you\'re reflecting on important aspects of your life. Taking time to journal can help clarify your thoughts and feelings.';
+            document.getElementById('aiResponseContainer').classList.add('show');
+
+            console.log('Submitted for insight:', content);
+        }
+
+        function askMoreInsight() {
+            document.getElementById('aiResponseText').textContent =
+                'Additional insight: Your willingness to explore these thoughts shows self-awareness and growth. Continue this practice regularly for best results.';
+        }
+
+        function setPrompt(text) {
+            const textarea = document.getElementById('userPrompt');
+            textarea.value = text;
+            textarea.focus();
+            // Trigger auto-resize
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight) + 'px';
+        }
+
+        console.log('✓ Journal loaded - Shift+Enter handler active');
+
+                // Debug scrollbar - add this at the very end
+        document.addEventListener('DOMContentLoaded', function() {
+            const journalList = document.getElementById('journalList');
+
+            // Force scrollbar visibility
+            console.log('Journal List element:', journalList);
+            console.log('Scroll height:', journalList.scrollHeight);
+            console.log('Client height:', journalList.clientHeight);
+            console.log('Overflow Y:', window.getComputedStyle(journalList).overflowY);
+
+            // Add a test to force content height
+            journalList.style.minHeight = '100px';
+        });
+
+    </script>
+</body>
+</html>
